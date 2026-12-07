@@ -2,8 +2,9 @@
 
 Audits a first-level sdypy namespace package working clone against the
 template contract (openspec/specs/sibling-package-template/spec.md):
-root-file hygiene, pyproject shape, workflow files (the release workflow
-copied verbatim from the hub), the __init__.py
+root-file hygiene, pyproject shape, workflow files (the test workflow
+compared with the hub's template outside its package-specific block, the
+release workflow copied verbatim from the hub), the __init__.py
 version-derivation pattern, the agent on-ramp files (AGENTS.md, CLAUDE.md,
 openspec/config.yaml) copying the hub's shared blocks verbatim, and the
 supported Python set (SPEC 0), including the Read the Docs Python.
@@ -17,9 +18,11 @@ Usage:
     python tools/check_sibling_template.py --python-only --path <any-clone-dir>
 
 Exits 0 when the clone conforms; exits 1 and prints every violation found
-otherwise. Requires Python >= 3.11 (tomllib).
+otherwise; exits 2 when it cannot check (not a directory, no single portion).
+The weekly sibling-conformance workflow relies on these codes. Requires Python >= 3.11 (tomllib).
 """
 import argparse
+import itertools
 import re
 import sys
 import tomllib
@@ -44,7 +47,13 @@ FORBIDDEN_ROOT_FILES = (
 )
 TEST_WORKFLOW = "python-package.yml"
 RELEASE_WORKFLOW = "release-and-publish-to-pypi.yml"
-MIN_ACTION_MAJORS = {"actions/checkout": 4, "actions/setup-python": 5}
+TEST_WORKFLOW_TEMPLATE = Path("tools") / "templates" / TEST_WORKFLOW
+MIN_ACTION_MAJORS = {"actions/checkout": 7, "actions/setup-python": 7}
+
+# Comment lines delimiting the one package-specific block of the test
+# workflow; the hub owns the file outside them, the package owns the inside.
+BLOCK_START = "# >>> package-specific"
+BLOCK_END = "# <<< package-specific"
 
 # Marker comments delimiting the hub's shared blocks (design.md Decision 1).
 # Matched as a substring of their line, not the whole line, since the
@@ -138,12 +147,14 @@ def check_pyproject(root, pkg, violations):
             )
 
     extras = project.get("optional-dependencies", {})
-    for extra in ("docs", "dev"):
+    for extra in ("docs", "test", "dev"):
         if extra not in extras:
             violations.append("pyproject: optional-dependencies missing %r extra" % extra)
     dev = [d.replace(" ", "").lower() for d in extras.get("dev", [])]
     if "dev" in extras and ("%s[docs]" % dist_name.lower()) not in dev:
         violations.append("pyproject: dev extra must reference '%s[docs]'" % dist_name)
+    if "dev" in extras and ("%s[test]" % dist_name.lower()) not in dev:
+        violations.append("pyproject: dev extra must reference '%s[test]'" % dist_name)
 
     hatch_targets = data.get("tool", {}).get("hatch", {}).get("build", {}).get("targets", {})
     # Must be the namespace ROOT: packages = ["sdypy/<pkg>"] makes hatchling
@@ -240,11 +251,42 @@ def check_action_versions(text, label, violations):
                     "%s: %s@v%s is below the required @v%d"
                     % (label, action, m.group(1), minimum)
                 )
-        if action == "actions/checkout" and action + "@" not in text:
-            violations.append("%s: no %s step found" % (label, action))
 
 
-def check_test_workflow(workflows_dir, violations):
+def _hub_test_template():
+    """The hub's test workflow template, which every sibling copies."""
+    path = HUB_ROOT / TEST_WORKFLOW_TEMPLATE
+    return path.read_text(encoding="utf-8") if path.is_file() else None
+
+
+def _split_block(text):
+    """Split workflow text around its package-specific block.
+
+    Returns ``(outside, problem)``: `outside` is the list of ``(line number,
+    line)`` pairs with the block's content removed (the marker lines stay), or ``None`` when the
+    text does not hold exactly one start marker followed by one end marker,
+    in which case `problem` says what is wrong.
+    """
+    lines = _normalise(text).split("\n")
+    starts = [i for i, line in enumerate(lines) if line.strip() == BLOCK_START]
+    ends = [i for i, line in enumerate(lines) if line.strip() == BLOCK_END]
+    if len(starts) != 1 or len(ends) != 1 or ends[0] < starts[0]:
+        return None, (
+            "needs exactly one package-specific block, a line '%s' followed by a "
+            "line '%s' (found %d start and %d end marker lines)"
+            % (BLOCK_START, BLOCK_END, len(starts), len(ends))
+        )
+    numbered = list(enumerate(lines, start=1))
+    return numbered[: starts[0] + 1] + numbered[ends[0]:], None
+
+
+def check_test_workflow(workflows_dir, violations, template_text=None):
+    """*Canonical test workflow*: the hub's template outside its block.
+
+    A sibling's file equals tools/templates/python-package.yml, line endings
+    aside, except between the two marker lines. `template_text` overrides the
+    hub's file (tests).
+    """
     for stale in ("pytest.yaml", "pytest.yml"):
         if (workflows_dir / stale).exists():
             violations.append("workflows: stale test workflow present: %s" % stale)
@@ -253,42 +295,30 @@ def check_test_workflow(workflows_dir, violations):
         violations.append("workflows: %s missing" % TEST_WORKFLOW)
         return
     label = "workflows/%s" % TEST_WORKFLOW
-    # Both trigger syntaxes are valid: block form ("on:\n  push:") and
-    # inline-array form ("on: [push, pull_request]").
-    if not re.search(r"on:\s*\[[^\]]*\bpush\b|^\s+push\s*:", text, re.M):
-        violations.append("%s: no push trigger" % label)
-    if "pull_request" not in text:
-        violations.append("%s: no pull_request trigger" % label)
-    # The canonical release workflow calls this workflow before releasing.
-    if not re.search(r"on:\s*\[[^\]]*\bworkflow_call\b|^\s+workflow_call\s*:", text, re.M):
-        violations.append("%s: no workflow_call trigger (the release workflow calls it)" % label)
-    matrix = set(re.findall(r"['\"](3\.\d+)['\"]", text))
-    if not SUPPORTED_PYTHON <= matrix:
-        violations.append(
-            "%s: python matrix %s does not cover the supported set %s"
-            % (label, sorted(matrix), sorted(SUPPORTED_PYTHON))
-        )
-    # Accept 'pip install .' and 'pip install .[extra1,extra2]', quoted with
-    # single quotes, double quotes, or no quotes at all. Written as three
-    # alternatives rather than one pattern with a backreference to an optional
-    # quote group: when that group matches zero characters it does not
-    # "participate", and Python's re then refuses to match its backreference
-    # at all - even against an empty string.
-    _dot_extras = r"\.(?:\[[^\]]*\])?"
-    if not re.search(
-        r'pip install (?:%s|"%s"|\'%s\')' % (_dot_extras, _dot_extras, _dot_extras), text
-    ):
-        violations.append(
-            "%s: package must be installed via 'pip install .' or "
-            "'pip install .[<extras>]'" % label
-        )
-    if re.search(r"requirements[\w.-]*\.txt", text):
-        violations.append("%s: references a requirements file" % label)
-    for needle, what in (("flake8", "flake8 step"), ("pytest", "pytest step"),
-                         ("python -m build", "build validation step")):
-        if needle not in text:
-            violations.append("%s: missing %s" % (label, what))
     check_action_versions(text, label, violations)
+    template = template_text if template_text is not None else _hub_test_template()
+    if template is None:
+        violations.append("%s: the hub's template could not be read, so the file is unchecked" % label)
+        return
+    expected, problem = _split_block(template)
+    if expected is None:
+        violations.append("%s: the hub's template %s, so the file is unchecked" % (label, problem))
+        return
+    actual, problem = _split_block(text)
+    if actual is None:
+        violations.append("%s: %s" % (label, problem))
+        return
+    for got, want in itertools.zip_longest(actual, expected, fillvalue=(None, None)):
+        if got[1] != want[1]:
+            where = ("line %d" % got[0]) if got[0] is not None else "the end of the file"
+            violations.append(
+                "%s: differs from the hub's template outside the package-specific "
+                "block, first at %s:\n      - template: %s\n      + sibling : %s"
+                % (label, where,
+                   "<end of file>" if want[1] is None else want[1],
+                   "<end of file>" if got[1] is None else got[1])
+            )
+            return
 
 
 def _hub_release_workflow():

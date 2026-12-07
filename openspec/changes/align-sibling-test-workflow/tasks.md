@@ -1,34 +1,34 @@
 ## 1. Template
 
 - [x] 1.1 Draft `tools/templates/python-package.yml` as in design.md Decisions 2–4 and 8 (empty package-specific block, install outside it)
-- [ ] 1.2 After review: the template parses as YAML (PyYAML) with the block empty and with the model/view block of design.md Decision 4, and passes actionlint (draft: PyYAML 6.0.2 passes both ways; actionlint not yet run)
+- [x] 1.2 After review: the template parses as YAML (PyYAML) with the block empty and with the model/view block of design.md Decision 4, and passes actionlint (PyYAML 6.0.2 both ways; actionlint clean on the template and the conformance workflow)
 
 ## 2. Checker (`tools/check_sibling_template.py`)
 
-- [ ] 2.1 Constants for the template path (resolved from `HUB_ROOT`) and the two marker lines `# >>> package-specific` / `# <<< package-specific`
-- [ ] 2.2 `check_test_workflow`: compare the sibling's file with the template outside the block after normalising line endings; require exactly one start and one end marker, start first; report the first differing line of the sibling's file; report an unreadable template as unchecked; keep the stale `pytest.yaml`/`pytest.yml` check; drop the property checks the comparison covers (triggers, matrix, install pattern, requirements file, flake8/pytest/build)
-- [ ] 2.3 `MIN_ACTION_MAJORS`: `actions/checkout` and `actions/setup-python` at `@v7`, checked over the whole file, the block included
-- [ ] 2.4 `check_pyproject`: report a missing `test` extra, and a `dev` extra without a `sdypy-<pkg>[test]` entry
-- [ ] 2.5 Module docstring: the test workflow is compared with the hub's template
+- [x] 2.1 Constants for the template path (resolved from `HUB_ROOT`) and the two marker lines `# >>> package-specific` / `# <<< package-specific`
+- [x] 2.2 `check_test_workflow`: compare the sibling's file with the template outside the block after normalising line endings; require exactly one start and one end marker, start first; report the first differing line of the sibling's file; report an unreadable template as unchecked; keep the stale `pytest.yaml`/`pytest.yml` check; drop the property checks the comparison covers (triggers, matrix, install pattern, requirements file, flake8/pytest/build)
+- [x] 2.3 `MIN_ACTION_MAJORS`: `actions/checkout` and `actions/setup-python` at `@v7`, checked over the whole file, the block included
+- [x] 2.4 `check_pyproject`: report a missing `test` extra, and a `dev` extra without a `sdypy-<pkg>[test]` entry
+- [x] 2.5 Module docstring: the test workflow is compared with the hub's template
 
 ## 3. Tests
 
-- [ ] 3.1 `tests/test_sibling_template.py`, template shape (one test per scenario of *The sibling test workflow template has the required shape*): triggers, no `workflow_call` inputs or secrets, `contents: read`; matrix equals `SUPPORTED_PYTHON` with `fail-fast: false`; `@v7` actions; step order around an empty block; marker lines at step indentation
-- [ ] 3.2 `tests/test_sibling_template.py`, comparison (one test per scenario of *Canonical test workflow*): verbatim copy passes; CRLF copy passes; Qt steps inside the block pass; drift outside the block reported (install line, matrix, `workflow_call` removed); no block, reversed markers, two blocks each reported; `actions/checkout@v4` inside the block reported; unreadable template reported as unchecked; another workflow file not reported; stale `pytest.yaml` reported
-- [ ] 3.3 `tests/test_sibling_template.py`, test extra: present and referenced from `dev` passes; missing `test` extra reported; `dev` without `sdypy-<pkg>[test]` reported; the `CONFORMING_PYPROJECT` fixture gains a `test` extra
-- [ ] 3.4 Remove the tests of retired rules, which `REQUIREMENTS.md` lists as verifiers of *Canonical test workflow*: `test_pip_install_with_extras_is_accepted`, `test_requirements_txt_is_still_rejected`, `test_matrix_not_covering_the_supported_set_is_reported`, `test_matrix_covering_the_supported_set_passes`, `test_a_callable_test_workflow_passes`, `test_a_test_workflow_without_workflow_call_is_reported` (3.2 replaces them)
-- [ ] 3.5 Tests for `sibling-conformance.yml` (one per scenario of *The hub reports sibling conformance weekly*): triggers, permissions and no secrets; the six repositories checked out without a `ref`; the hub's checker run on each checkout; the report step's exit-code handling for 0, 1 and 2, run offline against a stub checker
-- [ ] 3.6 `pytest tests/test_sibling_template.py tests/test_release_workflow.py` passes locally; `check_docs.py` and `check_seps.py` pass
+- [x] 3.1 `tests/test_sibling_template.py`, template shape (one test per scenario of *The sibling test workflow template has the required shape*): triggers, no `workflow_call` inputs or secrets, `contents: read`; matrix equals `SUPPORTED_PYTHON` with `fail-fast: false`; `@v7` actions; step order around an empty block; marker lines at step indentation
+- [x] 3.2 `tests/test_sibling_template.py`, comparison (one test per scenario of *Canonical test workflow*): verbatim copy passes; CRLF copy passes; Qt steps inside the block pass; drift outside the block reported (install line, matrix, `workflow_call` removed); no block, reversed markers, two blocks each reported; `actions/checkout@v4` inside the block reported; unreadable template reported as unchecked; another workflow file not reported; stale `pytest.yaml` reported
+- [x] 3.3 `tests/test_sibling_template.py`, test extra: present and referenced from `dev` passes; missing `test` extra reported; `dev` without `sdypy-<pkg>[test]` reported; the `CONFORMING_PYPROJECT` fixture gains a `test` extra
+- [x] 3.4 Remove the tests of retired rules, which `REQUIREMENTS.md` lists as verifiers of *Canonical test workflow*: `test_pip_install_with_extras_is_accepted`, `test_requirements_txt_is_still_rejected`, `test_matrix_not_covering_the_supported_set_is_reported`, `test_matrix_covering_the_supported_set_passes`, `test_a_callable_test_workflow_passes`, `test_a_test_workflow_without_workflow_call_is_reported` (3.2 replaces them)
+- [x] 3.5 Tests for `sibling-conformance.yml` (one per scenario of *The hub reports sibling conformance weekly*): triggers, permissions and no secrets; the six repositories checked out without a `ref`; the hub's checker run on each checkout; the report step's exit-code handling for 0, 1 and 2, run offline against a stub checker
+- [x] 3.6 `pytest tests/test_sibling_template.py tests/test_release_workflow.py` passes locally; `check_docs.py` and `check_seps.py` pass
 
 ## 4. Conformance workflow
 
-- [ ] 4.1 `.github/workflows/sibling-conformance.yml` as in design.md Decision 9
-- [ ] 4.2 It parses as YAML (PyYAML) and passes actionlint
+- [x] 4.1 `.github/workflows/sibling-conformance.yml` as in design.md Decision 9
+- [x] 4.2 It parses as YAML (PyYAML) and passes actionlint
 - [ ] 4.3 After merge, start it once by `workflow_dispatch`; the hub maintainer confirms the summary has one section per sibling and the run is green despite findings
 
 ## 5. Documentation
 
-- [ ] 5.1 `AGENTS.md` repository map: a `tools/templates/` row (the sibling test workflow template) and `sibling-conformance.yml` in the `.github/workflows/` row; the paragraph on the three sibling-clone checkers says the template checker also runs weekly, report-only
+- [x] 5.1 `AGENTS.md` repository map: a `tools/templates/` row (the sibling test workflow template) and `sibling-conformance.yml` in the `.github/workflows/` row; the paragraph on the three sibling-clone checkers says the template checker also runs weekly, report-only
 - [x] 5.2 Docs pages: none describes the sibling template or the sibling test workflow (`docs/source/`, `CONTRIBUTING.rst` searched 2026-12-07), so none changes
 
 ## 6. Verification and roster
