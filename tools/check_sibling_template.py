@@ -150,11 +150,15 @@ def check_pyproject(root, pkg, violations):
     for extra in ("docs", "test", "dev"):
         if extra not in extras:
             violations.append("pyproject: optional-dependencies missing %r extra" % extra)
-    dev = [d.replace(" ", "").lower() for d in extras.get("dev", [])]
-    if "dev" in extras and ("%s[docs]" % dist_name.lower()) not in dev:
-        violations.append("pyproject: dev extra must reference '%s[docs]'" % dist_name)
-    if "dev" in extras and ("%s[test]" % dist_name.lower()) not in dev:
-        violations.append("pyproject: dev extra must reference '%s[test]'" % dist_name)
+    # Extras the dev extra pulls in by self-reference, e.g. 'sdypy-FRF[test,examples]'.
+    dev_extras = set()
+    for dep in extras.get("dev", []):
+        name, _, rest = dep.replace(" ", "").lower().partition("[")
+        if name == dist_name.lower() and rest:
+            dev_extras.update(rest.split("]")[0].split(","))
+    for extra in ("docs", "test"):
+        if "dev" in extras and extra not in dev_extras:
+            violations.append("pyproject: dev extra must reference '%s[%s]'" % (dist_name, extra))
 
     hatch_targets = data.get("tool", {}).get("hatch", {}).get("build", {}).get("targets", {})
     # Must be the namespace ROOT: packages = ["sdypy/<pkg>"] makes hatchling

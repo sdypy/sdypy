@@ -570,6 +570,16 @@ def test_a_test_extra_referenced_from_dev_passes(tmp_path):
     assert pyproject_violations(tmp_path) == []
 
 
+def test_a_test_extra_referenced_together_with_other_extras_passes(tmp_path):
+    write_pyproject(tmp_path)
+    path = tmp_path / "pyproject.toml"
+    text = path.read_text(encoding="utf-8")
+    path.write_text(text.replace('["sdypy-EMA[docs]", "sdypy-EMA[test]"]', '["sdypy-EMA[docs,test]"]'), encoding="utf-8")
+    violations = []
+    check_pyproject(tmp_path, "EMA", violations)
+    assert violations == []
+
+
 def test_a_missing_test_extra_is_reported(tmp_path):
     write_pyproject(tmp_path)
     path = tmp_path / "pyproject.toml"
