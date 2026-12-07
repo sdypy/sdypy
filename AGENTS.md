@@ -29,8 +29,9 @@ the facade, packaging, docs, tests, and governance. See
 | `openspec/changes/` | In-flight OpenSpec changes; `archive/` holds completed ones |
 | `docs/seps/` | SEP governance docs (SEP 0–6) |
 | `tools/check_*.py` | Executable conformance checkers (docs, seps, public-api, nomenclature, template) |
+| `tools/templates/` | The sibling test workflow template, `python-package.yml`, which each sibling copies and `check_sibling_template.py` compares |
 | `tests/` | Functional, interop, and conformance test suites |
-| `.github/workflows/` | CI: `python-package.yml`, `docs.yml`, `release-and-publish-to-pypi.yml` |
+| `.github/workflows/` | CI: `python-package.yml`, `docs.yml`, `sibling-conformance.yml`, `release-and-publish-to-pypi.yml` |
 
 ## Development environment
 
@@ -63,6 +64,9 @@ python tools/check_public_api.py --path ../sdypy-EMA        # curated __all__
 python tools/check_nomenclature.py --path ../sdypy-EMA      # SEP 2 canonical names
 python tools/check_sibling_template.py --path ../sdypy-EMA  # packaging template
 ```
+
+`sibling-conformance.yml` runs `check_sibling_template.py` on all six siblings
+every week and reports the verdicts in the job summary; it is report-only.
 
 `pypi_artifacts`-marked tests assert against *published* PyPI wheels; they are
 the local pre-release gate and are deselected on GitHub CI.
