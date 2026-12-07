@@ -1,0 +1,50 @@
+name: Python package
+
+# The sdypy hub's test workflow for first-level packages. A package copies
+# tools/templates/python-package.yml from sdypy/sdypy to
+# .github/workflows/python-package.yml and changes nothing outside the
+# package-specific block below (sibling-package-template spec, checked by
+# tools/check_sibling_template.py), so edit the rest only in the hub.
+#
+# Everything the tests need goes into the package's `test` extra, a Qt
+# binding included. The block holds only what pip cannot install, such as
+# system libraries and environment variables; it may stay empty.
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+  # The release workflow calls this workflow and releases only if it passes.
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.13", "3.14", "3.15"]
+
+    steps:
+      - uses: actions/checkout@v7
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python-version }}
+      # >>> package-specific
+      # <<< package-specific
+      - name: Install the package with its test extra
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install ".[test]" flake8 build
+      - name: Lint with flake8
+        run: |
+          flake8 . --count --select=E9,F63,F7,F82 --show-source --statistics
+          flake8 . --count --exit-zero --max-complexity=10 --max-line-length=127 --statistics
+      - name: Test with pytest
+        run: pytest
+      - name: Validate distribution build
+        run: python -m build
