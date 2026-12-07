@@ -1,0 +1,70 @@
+name: Sibling conformance
+
+# Report-only: runs the hub's sibling checker on each first-level package's
+# default branch and writes the verdicts to the job summaries. A sibling's
+# findings never fail the run; an infrastructure error does
+# (testing-ci spec, "The hub reports sibling conformance weekly").
+
+on:
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: ${{ matrix.repository }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        repository:
+          - sdypy/sdypy-EMA
+          - sdypy/sdypy-FRF
+          - sdypy/sdypy-io
+          - sdypy/sdypy-model
+          - sdypy/sdypy-excitation
+          - sdypy/sdypy-view
+
+    steps:
+      - name: Check out the hub
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Check out ${{ matrix.repository }}
+        uses: actions/checkout@v7
+        with:
+          repository: ${{ matrix.repository }}
+          path: sibling
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.x"
+      - name: Check the sibling against the hub's template
+        env:
+          REPOSITORY: ${{ matrix.repository }}
+        run: |
+          # Exit 0 conforms, 1 findings (reported, not failed), anything else
+          # means the checker could not give a verdict and fails the job.
+          status=0
+          python tools/check_sibling_template.py --path sibling > "$RUNNER_TEMP/report.txt" 2>&1 || status=$?
+          case "$status" in
+            0) verdict="conforms" ;;
+            1) verdict="has findings" ;;
+            *) verdict="could not be checked (checker exit code $status)" ;;
+          esac
+          cat "$RUNNER_TEMP/report.txt"
+          {
+            echo "## $REPOSITORY"
+            echo
+            echo "Verdict: $verdict"
+            echo
+            echo '```'
+            cat "$RUNNER_TEMP/report.txt"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [ "$status" -gt 1 ]; then
+            exit "$status"
+          fi
