@@ -253,6 +253,10 @@ they stay team-gated.
 - [ ] Flip `docs/seps/sep-0003.rst` (SEP 3, namespace) `Draft` → `Accepted` + `:Resolution:`.
 - [ ] Flip `docs/seps/sep-0005.rst` (SEP 5, sep005) `Draft` → `Accepted` + `:Resolution:`.
 - [ ] Rebuild the SEP index (`python docs/seps/tools/build_index.py`).
+- [ ] Agree on the revised SEP 4 (package content roadmap, December 2026) and
+      settle the open points in its issues (per-package priority lists; OMA as
+      its own package or part of EMA). SEP 4 stays `Draft`: it is a living
+      roadmap, and its content has no spec delta.
 
 ### C. Align sibling nomenclature with SEP 2 (org-wide)
 Acceptance: every name below is available under its canonical spelling, the
