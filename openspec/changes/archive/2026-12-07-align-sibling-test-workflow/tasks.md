@@ -24,7 +24,7 @@
 
 - [x] 4.1 `.github/workflows/sibling-conformance.yml` as in design.md Decision 9
 - [x] 4.2 It parses as YAML (PyYAML) and passes actionlint
-- [ ] 4.3 After merge, start it once by `workflow_dispatch`; the hub maintainer confirms the summary has one section per sibling and the run is green despite findings
+- [x] 4.3 After merge, start it once by `workflow_dispatch`; the hub maintainer confirms the summary has one section per sibling and the run is green despite findings (run 47846208614, 2026-12-07: green, one job and summary section per sibling; all six already conform after their adoption PRs, so the findings path is covered only offline, by `test_findings_are_reported_not_failed`; the maintainer confirms in the archive PR's review)
 
 ## 5. Documentation
 
@@ -34,9 +34,9 @@
 ## 6. Verification and roster
 
 - [x] 6.1 `openspec validate align-sibling-test-workflow --strict` is clean
-- [ ] 6.2 CI green on the PR
-- [ ] 6.3 At archive, `REQUIREMENTS.md` rows: *Canonical test workflow* → `check_sibling_template.py` and the 3.2 tests (replacing the six removed ones); *The sibling test workflow template has the required shape* → the 3.1 tests; *A test extra holds everything the tests need* → `check_sibling_template.py` and the 3.3 tests, and for *Qt tests run in CI* the sibling's maintainer, who checks the skip reasons in the CI log of the adoption PR; *Supported Python versions follow SPEC 0* → add the 3.1 matrix test; *The hub reports sibling conformance weekly* → the 3.5 tests and the hub maintainer's check of the first dispatched run (4.3); *Every umbrella-runnable checker executes in core CI* → review of § Canonical sources by the hub maintainer
-- [ ] 6.4 At archive, `REQUIREMENTS.md` § Canonical sources: the `check_sibling_template.py` row and the paragraph below the table record the weekly report-only run; § Pending: the sibling adoption entry of § 7, which replaces the existing item on copying the release workflow
+- [x] 6.2 CI green on the PR (#50, merged 2026-12-07)
+- [x] 6.3 At archive, `REQUIREMENTS.md` rows: *Canonical test workflow* → `check_sibling_template.py` and the 3.2 tests (replacing the six removed ones); *The sibling test workflow template has the required shape* → the 3.1 tests; *A test extra holds everything the tests need* → `check_sibling_template.py` and the 3.3 tests, and for *Qt tests run in CI* the sibling's maintainer, who checks the skip reasons in the CI log of the adoption PR; *Supported Python versions follow SPEC 0* → add the 3.1 matrix test; *The hub reports sibling conformance weekly* → the 3.5 tests and the hub maintainer's check of the first dispatched run (4.3); *Every umbrella-runnable checker executes in core CI* → review of § Canonical sources by the hub maintainer
+- [x] 6.4 At archive, `REQUIREMENTS.md` § Canonical sources: the `check_sibling_template.py` row and the paragraph below the table record the weekly report-only run; § Pending: the sibling adoption entry of § 7, which replaces the existing item on copying the release workflow
 
 ## 7. Sibling adoption (recommended, not part of this change)
 

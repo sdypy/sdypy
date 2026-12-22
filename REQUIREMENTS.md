@@ -32,13 +32,16 @@ the spec (via an OpenSpec change) — then update the corresponding row here.
 | `tools/check_docs.py` | Executable `documentation` conformance — **runs in `docs.yml`** |
 | `tools/check_public_api.py` | Executable `public-api` (`__all__`) conformance — **audits a sibling clone**, `--path ../sdypy-EMA` |
 | `tools/check_nomenclature.py` | Executable SEP 2 nomenclature conformance — **audits a sibling clone**; its own logic is covered by `tests/test_nomenclature.py` in CI |
-| `tools/check_sibling_template.py` | Executable `sibling-package-template` conformance — **audits a sibling clone**; its own logic is covered by `tests/test_sibling_template.py` in CI |
+| `tools/check_sibling_template.py` | Executable `sibling-package-template` conformance — **audits a sibling clone**; its own logic is covered by `tests/test_sibling_template.py` in CI; runs weekly, report-only, on the six siblings in `sibling-conformance.yml` |
 | `tests/` | Functional + interop + conformance test suite |
 
 The three clone-auditing checkers cannot run against this repository: each
 resolves exactly one portion under `sdypy/`, and the umbrella provides none (it
 ships the facade plus the `sdypy/core` and `sdypy/testing` stubs). They are run
 by hand against a sibling checkout, or by that sibling's own CI.
+`check_sibling_template.py` also runs every week on the default branch of each
+sibling in `.github/workflows/sibling-conformance.yml`; it reports findings in
+the job summary and fails nothing.
 
 ---
 
@@ -165,12 +168,14 @@ Spec: `openspec/specs/sibling-package-template/spec.md` · Checker: `tools/check
 | The release is pushed atomically before it is published (runs serialised) | `pytest::test_the_release_commit_and_tag_are_pushed_atomically_before_publishing`, `test_releases_are_serialised` |
 | The release workflow refuses an inconsistent version | `pytest::test_a_malformed_version_is_refused`, `test_an_existing_tag_is_refused`, `test_a_version_not_newer_than_the_current_one_is_refused`, `test_a_dynamic_version_is_refused`, `test_a_distribution_with_another_version_is_refused`, `test_a_missing_sdist_is_refused` |
 | Releasing is documented once, in the hub | `pytest::test_the_hub_agents_md_has_a_releasing_section`, `test_the_hub_link_block_links_to_the_releasing_section` |
-| Canonical test workflow on the supported Python set (`pip install .[<extras>]` allowed, never `requirements*.txt`) | `check_sibling_template.py`; `pytest::test_pip_install_with_extras_is_accepted`, `test_requirements_txt_is_still_rejected`, `test_matrix_not_covering_the_supported_set_is_reported`, `test_matrix_covering_the_supported_set_passes`, `test_a_callable_test_workflow_passes`, `test_a_test_workflow_without_workflow_call_is_reported` |
+| Canonical test workflow on the supported Python set (the hub's template, verbatim outside the package-specific block) | `check_sibling_template.py`; `pytest::test_a_verbatim_copy_conforms`, `test_a_copy_with_crlf_line_endings_conforms`, `test_steps_inside_the_block_conform`, `test_drift_outside_the_block_is_reported`, `test_the_finding_shows_the_template_line_and_the_siblings_line`, `test_the_line_number_counts_the_siblings_own_lines`, `test_a_truncated_copy_is_reported`, `test_a_copy_without_exactly_one_block_is_reported`, `test_an_old_action_inside_the_block_is_reported`, `test_an_unreadable_template_is_reported_not_silently_passed`, `test_another_workflow_file_is_not_reported`, `test_a_stale_pytest_workflow_is_reported`, `test_a_missing_test_workflow_is_reported`, `test_a_conforming_copy_can_be_called_by_the_release_workflow` |
+| The sibling test workflow template has the required shape | `pytest::test_template_triggers_and_permissions`, `test_the_templates_matrix_is_the_supported_set`, `test_the_template_uses_the_current_action_majors`, `test_the_template_steps_run_in_order_around_an_empty_block`, `test_the_templates_block_markers_sit_at_step_level` |
+| A test extra holds everything the tests need (`dev` references it) | `check_sibling_template.py`; `pytest::test_a_test_extra_referenced_from_dev_passes`, `test_a_test_extra_referenced_together_with_other_extras_passes`, `test_a_missing_test_extra_is_reported`, `test_a_dev_extra_without_the_test_extra_is_reported`; Qt tests run in CI: `manual` — the sibling's maintainer checks the skip reasons in the CI log of the adoption PR |
 | Metadata consistency with the supported Python set | `check_sibling_template.py`; `pytest::test_requires_python_floor_is_the_oldest_supported_version`, `test_wrong_requires_python_floor_is_reported`, `test_classifiers_not_matching_the_supported_set_are_reported` |
 | Agent instructions link to the hub's org-wide rules (`AGENTS.md` link block) | `check_sibling_template.py`; `pytest::test_agents_md_carries_the_hub_link_block`, `test_missing_agents_md_is_reported`, `test_agents_md_with_an_edited_link_block_is_reported` and the other `AGENTS.md` tests in `tests/test_sibling_template.py` |
 | Claude Code reads AGENTS.md (`CLAUDE.md` is `@AGENTS.md`) | `check_sibling_template.py`; `pytest::test_claude_md_is_the_one_line_pointer`, `test_missing_claude_md_is_reported`, `test_extended_claude_md_is_reported` |
 | OpenSpec configuration carries the hub's shared rules (non-shims) | `check_sibling_template.py`; `pytest::test_a_sibling_carries_the_shared_rules_unchanged`, `test_a_drifted_rules_block_is_reported`, `test_a_missing_configuration_is_reported_for_a_non_shim_sibling`, `test_a_shim_is_not_required_to_carry_openspec_configuration` |
-| Supported Python versions follow SPEC 0 (a new minor once NumPy and SciPy publish wheels); one declaration, `SUPPORTED_PYTHON` in the checker | `manual` — hub maintainer, at each SPEC 0 drop and each new CPython minor |
+| Supported Python versions follow SPEC 0 (a new minor once NumPy and SciPy publish wheels); one declaration, `SUPPORTED_PYTHON` in the checker | `manual` — hub maintainer, at each SPEC 0 drop and each new CPython minor; the template's matrix equals the declaration: `pytest::test_the_templates_matrix_is_the_supported_set` |
 | Backend libraries (pyFRF, pyExSi, pyEMA, pyuff, pyLump, lvm_read, pyMRAW) support the supported Python set | `check_sibling_template.py --python-only`; `pytest::test_a_conforming_backend_passes_the_python_only_check`, `test_an_old_floor_is_reported_by_the_python_only_check`, `test_a_matrix_missing_a_supported_version_is_reported_by_the_python_only_check`, `test_only_the_python_points_are_checked` |
 
 ### testing-ci
@@ -183,7 +188,8 @@ Spec: `openspec/specs/testing-ci/spec.md` · Scope: **mixed** (see rows)
 | Core test + release workflows have the required shape | review of `python-package.yml`; `workflow_call` trigger: `pytest::test_the_test_workflow_can_be_called_and_keeps_its_triggers`; release workflow: `pytest::test_the_workflow_uses_current_actions_and_publishes_with_either_auth` (`tests/test_release_workflow.py`); matrix equals the supported set: `pytest::test_the_hub_follows_the_supported_set` |
 | Every first-level package has a functional test baseline **(org-wide)** | sibling repos' suites |
 | Core interop suite exercises cross-package composition | `pytest tests/test_interop.py` (EMA/FRF/io/excitation/model chains, ±2–5 % tolerances) |
-| Every umbrella-runnable checker executes in core CI | `check_seps.py` + `check_docs.py` steps in `.github/workflows/docs.yml`; review of § Canonical sources |
+| Every umbrella-runnable checker executes in core CI | `check_seps.py` + `check_docs.py` steps in `.github/workflows/docs.yml`; review of § Canonical sources by the hub maintainer |
+| The hub reports sibling conformance weekly (report-only) | `pytest::test_triggers_permissions_and_secrets`, `test_every_sibling_is_checked_out_on_its_default_branch_and_checked_by_the_hub_checker`, `test_findings_are_reported_not_failed`, `test_a_conforming_sibling_is_reported_as_conforming`, `test_a_checker_that_cannot_give_a_verdict_fails_the_job` in `tests/test_sibling_conformance_workflow.py`; `manual` — the hub maintainer's check of the first dispatched run (2026-12-07) |
 
 ---
 
@@ -210,13 +216,12 @@ Acceptance: the `pypi_artifacts`-marked tests flip from red to green from a fres
       (the floor is 3.13).
 - [x] First hub release made by the canonical workflow (`one-step-release`):
       umbrella 0.7.0, 2026-11-17.
-- [ ] Each sibling copies the canonical release workflow and the `AGENTS.md`
-      link block verbatim (six PRs; `check_sibling_template.py` reports the
-      drift). Not verified here. Recommended, not required (`release-runs-tests`):
-      in the same PR each sibling also adds `workflow_call` to its
-      `python-package.yml`, so the copied release workflow runs its tests first,
-      when its ongoing template work allows. Current sibling releases keep
-      working; nothing waits on it.
+- [x] Each sibling adopts the hub's workflows (`align-sibling-test-workflow`):
+      copies `release-and-publish-to-pypi.yml` verbatim, copies
+      `tools/templates/python-package.yml` and fills its package-specific
+      block, and declares a `test` extra that `dev` references. Done
+      2026-12-07 (EMA #36, FRF #14, io #10, model #13, excitation #9, view #10);
+      the first `sibling-conformance.yml` run reports all six conforming.
 - [ ] Optional: a `v*` tag ruleset on each repository, so a hand-pushed tag is
       refused as well as ignored.
 - [ ] Protect `main` on `sdypy/sdypy` (required checks: Testing, Docs; PRs
