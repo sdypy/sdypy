@@ -64,14 +64,13 @@ code of the packages in December 2026:
 =================  =====  =========  =======  =========  =======
 Package            Total  In SDyPy   Partial  Elsewhere  Missing
 =================  =====  =========  =======  =========  =======
-``model``             80          4        7         10       59
+``model``            118          4        7         10       97
 ``signal``            71          0        2         23       46
 ``EMA``               67         10        3          0       54
 ``system``            53          0        0          0       53
 ``specification``     49          0        0          0       49
 ``fatigue``           45          0        0         22       23
 ``updating``          41          1        0          0       40
-``modal``             38          0        0          0       38
 ``FRF``               35          4        6          0       25
 ``excitation``        25          7        2          1       15
 ``control``            9          0        0          0        9
@@ -126,6 +125,9 @@ Existing packages
     general FE package
   * to add: analytical response of SDOF and MDOF systems, damping models, modal superposition and FRF
     synthesis, continuous systems, direct time integration
+  * to add: model reduction and expansion (static and dynamic reduction, IRS, SEREP), component mode
+    synthesis, frequency-based substructuring and decoupling, transfer path analysis, structural
+    dynamic modification; these stay within ``sdypy.model`` rather than in a package of their own
   * not in scope: deriving equations of motion (Lagrange's equations, Hamilton's principle,
     linearisation), for which SDyPy relies on SymPy (``sympy.physics.mechanics``)
 
@@ -151,12 +153,6 @@ Planned packages
 
   * MAC family and orthogonality checks, eigenvalue and eigenvector sensitivities, error localisation,
     direct and iterative FE model updating
-
-* ``sdypy.modal``: Model reduction, expansion and substructuring
-
-  * static and dynamic reduction, IRS, SEREP, expansion, component mode synthesis, frequency-based
-    substructuring and decoupling, transfer path analysis, structural dynamic modification
-  * looking for contributors
 
 * ``sdypy.system``: System identification methods
 
@@ -205,7 +201,7 @@ Discussion
 ----------
 
 - Roadmap discussion with the co-authors, December 2026.
-- Proposed priority lists of the missing methods, one issue per package: ``model`` (`#52 <https://github.com/sdypy/sdypy/issues/52>`__), ``signal`` (`#53 <https://github.com/sdypy/sdypy/issues/53>`__), ``EMA`` (`#54 <https://github.com/sdypy/sdypy/issues/54>`__), ``system`` (`#55 <https://github.com/sdypy/sdypy/issues/55>`__), ``specification`` (`#56 <https://github.com/sdypy/sdypy/issues/56>`__), ``fatigue`` (`#57 <https://github.com/sdypy/sdypy/issues/57>`__), ``updating`` (`#58 <https://github.com/sdypy/sdypy/issues/58>`__), ``modal`` (`#59 <https://github.com/sdypy/sdypy/issues/59>`__), ``FRF`` (`#60 <https://github.com/sdypy/sdypy/issues/60>`__), ``excitation`` (`#61 <https://github.com/sdypy/sdypy/issues/61>`__), ``control`` (`#62 <https://github.com/sdypy/sdypy/issues/62>`__), ``image`` (`#63 <https://github.com/sdypy/sdypy/issues/63>`__).
+- Proposed priority lists of the missing methods, one issue per package: ``model`` (`#52 <https://github.com/sdypy/sdypy/issues/52>`__), ``signal`` (`#53 <https://github.com/sdypy/sdypy/issues/53>`__), ``EMA`` (`#54 <https://github.com/sdypy/sdypy/issues/54>`__), ``system`` (`#55 <https://github.com/sdypy/sdypy/issues/55>`__), ``specification`` (`#56 <https://github.com/sdypy/sdypy/issues/56>`__), ``fatigue`` (`#57 <https://github.com/sdypy/sdypy/issues/57>`__), ``updating`` (`#58 <https://github.com/sdypy/sdypy/issues/58>`__), ``model``: reduction, expansion and substructuring (`#59 <https://github.com/sdypy/sdypy/issues/59>`__), ``FRF`` (`#60 <https://github.com/sdypy/sdypy/issues/60>`__), ``excitation`` (`#61 <https://github.com/sdypy/sdypy/issues/61>`__), ``control`` (`#62 <https://github.com/sdypy/sdypy/issues/62>`__), ``image`` (`#63 <https://github.com/sdypy/sdypy/issues/63>`__).
 - OMA as its own package or as part of ``sdypy.EMA``: `#64 <https://github.com/sdypy/sdypy/issues/64>`__.
 
 References and Footnotes
