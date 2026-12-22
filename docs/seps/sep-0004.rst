@@ -143,6 +143,8 @@ Planned packages
   * spectra with N&V scaling, averaging and error bounds; windows and their correction factors;
     order tracking; octave bands and frequency weighting; time-frequency analysis; data validation
   * SEP 4 had no home for these methods; adding them to ``sdypy.FRF`` would make that package too broad
+  * under review: whether a separate package is needed at all, given SciPy and ``sdypy.FRF``
+    (`#53 <https://github.com/sdypy/sdypy/issues/53>`__)
 
 * ``sdypy.specification``: Test specification (new)
 
