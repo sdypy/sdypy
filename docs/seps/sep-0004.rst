@@ -74,11 +74,11 @@ Package            Total  In SDyPy   Partial  Elsewhere  Missing
 ``FRF``               35          4        6          0       25
 ``excitation``        25          7        2          1       15
 ``control``            9          0        0          0        9
-``image``              4          0        0          2        2
+``image``              4          0        0          4        0
 ``OMA``                3          0        0          3        0
 ``io``                 1          0        0          1        0
 ``view``               3          1        0          0        2
-**Total**            522         27       23         62      410
+**Total**            522         27       23         64      408
 =================  =====  =========  =======  =========  =======
 
 "Elsewhere" counts methods available in SciPy (generic numerics only), in a related package not yet in
@@ -182,7 +182,9 @@ Planned packages
 
 * ``sdypy.image``: Methods to identify vibrational response from image data
 
-  * image based methods, ``pyIDI`` a good candidate
+  * built from ``pyIDI``, in the same way as ``sdypy.FRF`` and ``sdypy.EMA``
+  * rigid-body motion correction first, as it is applied before any shapes are computed; then
+    operating and mode shapes from optical data
 
 * ``sdypy.holography``: Methods to identify vibrational response using acoustic holography
 
