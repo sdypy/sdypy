@@ -52,7 +52,7 @@ Principles
 Coverage
 --------
 
-A domain map lists 527 computational methods from the tables of contents of 18 key works:
+A domain map lists 522 computational methods from the tables of contents of 18 key works:
 Géradin & Rixen; Craig & Kurdila; Worden & Tomlinson; Ewins; Maia & Silva; Brandt; Bendat & Piersol;
 Newland; Shin & Hammond; Pintelon & Schoukens; Lalanne (Vol. 1–6); Slavič et al., *Vibration Fatigue by
 Spectral Methods*; Niesłony & Macha; *Harris' Shock and Vibration Handbook*; and, as stand-ins for books not
@@ -64,14 +64,14 @@ code of the packages in December 2026:
 =================  =====  =========  =======  =========  =======
 Package            Total  In SDyPy   Partial  Elsewhere  Missing
 =================  =====  =========  =======  =========  =======
-``model``             85          4        7         10       64
+``model``             80          4        7         10       59
 ``signal``            71          0        2         23       46
 ``EMA``               67         10        3          0       54
 ``system``            53          0        0          0       53
 ``specification``     49          0        0          0       49
 ``fatigue``           45          0        0         22       23
 ``updating``          41          1        0          0       40
-``reduction``         38          0        0          0       38
+``modal``             38          0        0          0       38
 ``FRF``               35          4        6          0       25
 ``excitation``        25          7        2          1       15
 ``control``            9          0        0          0        9
@@ -79,11 +79,12 @@ Package            Total  In SDyPy   Partial  Elsewhere  Missing
 ``OMA``                3          0        0          3        0
 ``io``                 1          0        0          1        0
 ``view``               1          1        0          0        0
-**Total**            527         27       20         62      418
+**Total**            522         27       20         62      413
 =================  =====  =========  =======  =========  =======
 
 "Elsewhere" counts methods available in SciPy (generic numerics only), in a related package not yet in
-SDyPy (FLife, pyIDI, LDAQ) or in an external package (koma, PyOMA). Per-package lists of the missing
+SDyPy (FLife, pyIDI, LDAQ) or in an external package (koma, PyOMA). Five methods for deriving equations of motion
+(Lagrange's equations and related principles) were taken out of the map, because SymPy covers them. Per-package lists of the missing
 methods, with their textbook sources, are kept in one GitHub issue per package.
 
 Detailed description
@@ -120,8 +121,13 @@ Existing packages
 * ``sdypy.model``: System modeling
 
   * lumped-mass systems (``pyLump``) and finite elements (beam, shell, tetrahedron)
+  * scope: structural dynamics tools that work on the mass, damping and stiffness matrices
+    (**M**, **C**, **K**), whether they come from ``sdypy.model`` or from another FE package; not a
+    general FE package
   * to add: analytical response of SDOF and MDOF systems, damping models, modal superposition and FRF
     synthesis, continuous systems, direct time integration
+  * not in scope: deriving equations of motion (Lagrange's equations, Hamilton's principle,
+    linearisation), for which SDyPy relies on SymPy (``sympy.physics.mechanics``)
 
 * ``sdypy.view``: Visualisation of data (models, time/frequency domain)
 
@@ -146,7 +152,7 @@ Planned packages
   * MAC family and orthogonality checks, eigenvalue and eigenvector sensitivities, error localisation,
     direct and iterative FE model updating
 
-* ``sdypy.reduction``: Model reduction and coupling
+* ``sdypy.modal``: Model reduction, expansion and substructuring
 
   * static and dynamic reduction, IRS, SEREP, expansion, component mode synthesis, frequency-based
     substructuring and decoupling, transfer path analysis, structural dynamic modification
@@ -189,7 +195,7 @@ The work is ordered in three phases:
 1. **Consolidate:** bring in what already exists (``FLife``, ``pyIDI``, a decision on OMA) and close
    the most used gaps of the existing packages (e.g. MIMO FRF estimation, mode indicator functions).
    Gate: this revision of SEP 4 is accepted.
-2. **Basic coverage:** every basic-level method of the domain map (226 methods).
+2. **Basic coverage:** every basic-level method of the domain map (223 methods).
    Gate: all basic-level methods are covered.
 3. **Advanced methods:** research-level methods, where a maintainer is available.
 
@@ -199,7 +205,7 @@ Discussion
 ----------
 
 - Roadmap discussion with the co-authors, December 2026.
-- Proposed priority lists of the missing methods, one issue per package: ``model`` (`#52 <https://github.com/sdypy/sdypy/issues/52>`__), ``signal`` (`#53 <https://github.com/sdypy/sdypy/issues/53>`__), ``EMA`` (`#54 <https://github.com/sdypy/sdypy/issues/54>`__), ``system`` (`#55 <https://github.com/sdypy/sdypy/issues/55>`__), ``specification`` (`#56 <https://github.com/sdypy/sdypy/issues/56>`__), ``fatigue`` (`#57 <https://github.com/sdypy/sdypy/issues/57>`__), ``updating`` (`#58 <https://github.com/sdypy/sdypy/issues/58>`__), ``reduction`` (`#59 <https://github.com/sdypy/sdypy/issues/59>`__), ``FRF`` (`#60 <https://github.com/sdypy/sdypy/issues/60>`__), ``excitation`` (`#61 <https://github.com/sdypy/sdypy/issues/61>`__), ``control`` (`#62 <https://github.com/sdypy/sdypy/issues/62>`__), ``image`` (`#63 <https://github.com/sdypy/sdypy/issues/63>`__).
+- Proposed priority lists of the missing methods, one issue per package: ``model`` (`#52 <https://github.com/sdypy/sdypy/issues/52>`__), ``signal`` (`#53 <https://github.com/sdypy/sdypy/issues/53>`__), ``EMA`` (`#54 <https://github.com/sdypy/sdypy/issues/54>`__), ``system`` (`#55 <https://github.com/sdypy/sdypy/issues/55>`__), ``specification`` (`#56 <https://github.com/sdypy/sdypy/issues/56>`__), ``fatigue`` (`#57 <https://github.com/sdypy/sdypy/issues/57>`__), ``updating`` (`#58 <https://github.com/sdypy/sdypy/issues/58>`__), ``modal`` (`#59 <https://github.com/sdypy/sdypy/issues/59>`__), ``FRF`` (`#60 <https://github.com/sdypy/sdypy/issues/60>`__), ``excitation`` (`#61 <https://github.com/sdypy/sdypy/issues/61>`__), ``control`` (`#62 <https://github.com/sdypy/sdypy/issues/62>`__), ``image`` (`#63 <https://github.com/sdypy/sdypy/issues/63>`__).
 - OMA as its own package or as part of ``sdypy.EMA``: `#64 <https://github.com/sdypy/sdypy/issues/64>`__.
 
 References and Footnotes
