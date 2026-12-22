@@ -114,8 +114,10 @@ Existing packages
 
 * ``sdypy.EMA``: Experimental Modal Analysis
 
-  * to add: test planning, mode indicator functions, SDOF methods, further MDOF identification
-    methods (e.g. ERA, PolyMAX variants, MIMO identification) and modal model validation
+  * to add: methods used in practice today (test planning, mode indicator functions, deterministic
+    subspace identification, modal model validation) and classic methods for teaching (e.g. peak
+    picking, circle fit); older methods (e.g. ERA, complex exponential variants) wait until there is
+    a practical need (`#54 <https://github.com/sdypy/sdypy/issues/54>`__)
 
 * ``sdypy.model``: System modeling
 
