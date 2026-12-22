@@ -169,8 +169,9 @@ Planned packages
 
 * ``sdypy.fatigue``: Vibration fatigue in frequency-domain
 
-  * short term goal: inclusion of ``FLife`` as a namespace package
-  * currently preferred package: ``FLife``
+  * a wrapper for ``FLife``: it covers nothing that ``FLife`` does not; what is missing is developed in
+    ``FLife`` (`#57 <https://github.com/sdypy/sdypy/issues/57>`__)
+  * time-domain methods (counting, strain-life, crack growth) are not a focus for now
 
 * ``sdypy.OMA``: Operational Modal Analysis
 
