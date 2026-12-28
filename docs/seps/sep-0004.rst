@@ -13,94 +13,211 @@ SEP 4 — SDyPy package content roadmap
 Abstract
 --------
 
-This roadmap should be clear about what should be the core 
-capabilities of the SDyPy (namespace) packages. This roadmap should also serve as a radar of packages which 
-could be integrated (if this is suggested by the autors) into SDyPy.
+This SEP defines the scientific content SDyPy aims to cover, the first-level packages that hold it,
+and the order in which the gaps are closed. The goal is that SDyPy becomes for structural dynamics
+what SciPy is for science: every basic and advanced method of the field, in one consistent, tested and
+documented library. This SEP is also the radar of existing packages that could be integrated into
+SDyPy, if their authors propose it.
 
 Motivation and Scope
 --------------------
 
 SDyPy is supporting individual user(s) driven packages. However, for long-term stability of the effort it is
-better that the development and governance is transfered to an independent, multi-institution, open and transparent 
-organisation.
-SDyPy organisation was established to provide this long-term stability. If individual packages are based 
-on the SDyPy project template then they can easily transition from level 4 or 3 to level 2 or 1 namespace 
-packages. The integration to the SDyPy package/organisation is made if:
+better that the development and governance is transferred to an independent, multi-institution, open and
+transparent organisation. SDyPy organisation was established to provide this long-term stability. If
+individual packages are based on the SDyPy project template then they can easily transition from level 4
+or 3 to level 2 or 1 namespace packages. The integration to the SDyPy package/organisation is made if:
 
 * the authors propose such integration and
-* the functionalities of the package extend the capabilities of the sdypy package as written in this SEP 
+* the functionalities of the package extend the capabilities of the sdypy package as written in this SEP
   (this SEP is open always for discussion and extensions).
 
 The transition to SDyPy should preserve as much of development history as possible (git).
 
+Principles
+----------
+
+* **Coverage from the textbooks.** The scope is the set of methods taught in the field's key textbooks,
+  from basic to advanced. A method in these books that is missing from SDyPy is a gap on this roadmap.
+* **Priority from practice.** Basic methods that practitioners use daily come before advanced research
+  methods. A package with a willing maintainer moves first.
+* **No duplication of SciPy.** General numerical methods, applicable to different fields of science,
+  stay in NumPy and SciPy (FFT, filters, eigensolvers, ODE solvers, optimisers). SDyPy adds the
+  structural-dynamics layer: the method, its conventions (scaling, units, averaging) and its error bounds.
+* **Theory one step away.** The documentation of each function names the textbook and the equation it
+  implements; names follow SEP 2.
+* **Simple data.** Packages exchange data in structures that are as simple as possible (NumPy arrays and
+  plain containers), so a measurement flows between packages without conversion code.
+
+Coverage
+--------
+
+A domain map lists 522 computational methods from the tables of contents of 18 key works:
+Géradin & Rixen; Craig & Kurdila; Worden & Tomlinson; Ewins; Maia & Silva; Brandt; Bendat & Piersol;
+Newland; Shin & Hammond; Pintelon & Schoukens; Lalanne (Vol. 1–6); Slavič et al., *Vibration Fatigue by
+Spectral Methods*; Niesłony & Macha; *Harris' Shock and Vibration Handbook*; and, as stand-ins for books not
+yet covered, the KU Leuven ISMA modal analysis course notes, Avitabile's modal analysis course notes, the
+IMAC 2014 short course on experimental dynamic substructuring and doctoral theses on model updating.
+Each method is assigned to one target package below. The status was assigned in a first pass from the
+code of the packages in December 2026:
+
+=================  =====  =========  =======  =========  =======
+Package            Total  In SDyPy   Partial  Elsewhere  Missing
+=================  =====  =========  =======  =========  =======
+``model``            118          4        7         10       97
+``signal``            71          0        2         23       46
+``EMA``               67         10        3          0       54
+``system``            53          0        0          0       53
+``specification``     49          0        0          0       49
+``fatigue``           45          0        0         22       23
+``updating``          39          1        3          0       35
+``FRF``               35          4        6          0       25
+``excitation``        25          7        2          1       15
+``control``            9          0        0          0        9
+``image``              4          0        0          4        0
+``OMA``                3          0        0          3        0
+``io``                 1          0        0          1        0
+``view``               3          1        0          0        2
+**Total**            522         27       23         64      408
+=================  =====  =========  =======  =========  =======
+
+"Elsewhere" counts methods available in SciPy (generic numerics only), in a related package not yet in
+SDyPy (FLife, pyIDI, LDAQ) or in an external package (koma, PyOMA). Five methods for deriving equations of motion
+(Lagrange's equations and related principles) were taken out of the map, because SymPy covers them. Per-package lists of the missing
+methods, with their textbook sources, are kept in one GitHub issue per package.
+
 Detailed description
 --------------------
-The structure of SDyPy is defined with this SEP and should reflect the scientific topics typically researched. 
-It is prefered that general numerical methods, applicable to different fields of science, should be developed 
-elsewhere, e.g. in Scipy.
 
-The long-term functionalities the sdypy package should have are:
+The structure of SDyPy reflects the scientific topics typically researched. The long-term
+functionalities the sdypy package should have are:
 
-* ``sdypy.excitation``: Excitation signal generation
-   * short term goal inclusion of ``pyExSi`` as a namespace package
-   * currently prefered package: ``pyExSi``
-
-* ``sdypy.control``: Control of dynamic systems
-   * looking for contributors
-
-* ``sdypy.model``: System modeling (FEM,...)
-   * lumped mass system generator
-   * looking for contributors
-
-* ``sdypy.system``: System identification methods
-   * methods for damping identification
-   * methods for joint identification
-   * looking for contributors
-
-* ``sdypy.FRF``: Frequency Response Function computation
-   * short/long term goal is to develop a new package (based on pyFRF or any other package(s)) 
-     with MIMO, windowing, units, delay handling, etc.
-   * currently prefered package: ``pyFRF``
-
-* ``sdypy.view``: Visualisation of data (models, time/frequency domain)
-   * 2D/3D model support, probably based on ``pyVista``
-   * 2D ploting 
-   * looking for contributors
-
-* ``sdypy.EMA``: Experimental Modal Analysis
-   * implemented as ``sdypy.EMA``, further development required (e.g. MIMO identification)
-
-* ``sdypy.OMA``: Operational Modal Analysis
-   * probably OMA will be integrated under EMA with specific parameters. This issue is open.
-
-* ``sdypy.reduction``: Model reduction and coupling
-   * looking for contributors
-
-* ``sdypy.fatigue``: Vibration fatigue in frequency-domain
-   * short term goal inclusion of ``FLife`` as a namespace package
-   * currently prefered package: ``FLife``
-
-* ``sdypy.holography``: Methods to identify vibrational response using acoustic holography
-   * looking for contributors
-   
-* ``sdypy.image``: Methods to identify vibrational response from image data
-   * image based methods, pyIDI a good candidate
-   * looking for contributors
+Existing packages
+~~~~~~~~~~~~~~~~~
 
 * ``sdypy.io``: Input/Output methods
-   * short term goal is importing ``pyUFF`` and ``lvm_read`` into the ``sdypy.io`` package.
-   * long term goal is the implementation of various input/output methods into the ``sdypy.io`` package.
-   * currently prefered package: ``pyUFF``
 
+  * file formats (``pyUFF``, ``lvm_read``, high-speed camera and thermal-camera files) and data
+    acquisition; long term: more input/output formats
+
+* ``sdypy.excitation``: Excitation signal generation (from ``pyExSi``)
+
+  * random, pseudo-random, burst, swept-sine and impulse signals; signals with a given PSD,
+    non-Gaussian and non-stationary signals
+  * to add: stepped sine, multisine with crest-factor optimisation, MIMO excitation, shock synthesis
+    to a shock response spectrum
+
+* ``sdypy.FRF``: Frequency Response Function computation (from ``pyFRF``)
+
+  * to add: MIMO estimation, H3, multiple and partial coherence, error bounds, best linear
+    approximation and the local polynomial method
+
+* ``sdypy.EMA``: Experimental Modal Analysis
+
+  * to add: methods used in practice today (test planning, mode indicator functions, deterministic
+    subspace identification, modal model validation) and classic methods for teaching (e.g. peak
+    picking, circle fit); older methods (e.g. ERA, complex exponential variants) wait until there is
+    a practical need (`#54 <https://github.com/sdypy/sdypy/issues/54>`__)
+
+* ``sdypy.model``: System modeling
+
+  * lumped-mass systems (``pyLump``) and finite elements (beam, shell, tetrahedron)
+  * scope: structural dynamics tools that work on the mass, damping and stiffness matrices
+    (**M**, **C**, **K**), whether they come from ``sdypy.model`` or from another FE package; not a
+    general FE package
+  * to add: analytical response of SDOF and MDOF systems, damping models, modal superposition and FRF
+    synthesis, continuous systems, direct time integration
+  * to add: model reduction and expansion (static and dynamic reduction, IRS, SEREP), component mode
+    synthesis, frequency-based substructuring and decoupling, transfer path analysis, structural
+    dynamic modification; these stay within ``sdypy.model`` rather than in a package of their own
+  * not in scope: deriving equations of motion (Lagrange's equations, Hamilton's principle,
+    linearisation), for which SDyPy relies on SymPy (``sympy.physics.mechanics``)
+
+* ``sdypy.view``: Visualisation of data (models, time/frequency domain)
+
+  * to add: test-analysis correlation plots (FRF overlay, visual mode-shape comparison)
+
+Planned packages
+~~~~~~~~~~~~~~~~
+
+* ``sdypy.signal``: Noise and vibration signal processing (new)
+
+  * spectra with N&V scaling, averaging and error bounds; windows and their correction factors;
+    order tracking; octave bands and frequency weighting; time-frequency analysis; data validation
+  * SEP 4 had no home for these methods; adding them to ``sdypy.FRF`` would make that package too broad
+  * under review: whether a separate package is needed at all, given SciPy and ``sdypy.FRF``
+    (`#53 <https://github.com/sdypy/sdypy/issues/53>`__)
+
+* ``sdypy.specification``: Test specification (new)
+
+  * shock response spectrum, extreme response spectrum, fatigue damage spectrum, mission profiles and
+    test tailoring
+  * kept apart from ``sdypy.fatigue`` and ``sdypy.excitation``: the signals are similar, but the
+    content and its use differ
+
+* ``sdypy.updating``: Test-analysis correlation and model updating (new)
+
+  * MAC family and orthogonality checks, eigenvalue and eigenvector sensitivities, error localisation,
+    direct and iterative FE model updating
+  * uses MAC from ``sdypy.EMA`` (``tools.MAC``) and the reduction and expansion methods of
+    ``sdypy.model``, which come first; correlation plots (FRF overlay, mode-shape comparison) belong to
+    ``sdypy.view``
+
+* ``sdypy.system``: System identification methods
+
+  * parametric frequency-domain identification, damping identification, joint identification,
+    detection and identification of nonlinearity (including Volterra series and nonlinear normal modes)
+  * looking for contributors
+
+* ``sdypy.fatigue``: Vibration fatigue in frequency-domain
+
+  * a wrapper for ``FLife``: it covers nothing that ``FLife`` does not; what is missing is developed in
+    ``FLife`` (`#57 <https://github.com/sdypy/sdypy/issues/57>`__)
+  * time-domain methods (counting, strain-life, crack growth) are not a focus for now
+
+* ``sdypy.OMA``: Operational Modal Analysis
+
+  * the common identification algorithms stay in ``sdypy.EMA``; ``sdypy.OMA`` holds the OMA-specific
+    algorithms and data processing steps (`#64 <https://github.com/sdypy/sdypy/issues/64>`__)
+  * first: what is needed to use the ``sdypy.EMA`` algorithms for OMA, and possibly convenience methods
+    to integrate ``PyOMA2``
+
+* ``sdypy.control``: Control of dynamic systems
+
+  * sine and random vibration control, multi-exciter control, time waveform replication
+  * looking for contributors
+
+* ``sdypy.image``: Methods to identify vibrational response from image data
+
+  * built from ``pyIDI``, in the same way as ``sdypy.FRF`` and ``sdypy.EMA``
+  * rigid-body motion correction first, as it is applied before any shapes are computed; then
+    operating and mode shapes from optical data
+
+* ``sdypy.holography``: Methods to identify vibrational response using acoustic holography
+
+  * looking for contributors; not covered by the textbooks of the domain map
+
+Priorities
+----------
+
+The work is ordered in three phases:
+
+1. **Consolidate:** bring in what already exists (``FLife``, ``pyIDI``; a first ``sdypy.OMA`` on top of
+   ``sdypy.EMA``) and close the most used gaps of the existing packages (e.g. MIMO FRF estimation,
+   mode indicator functions).
+   Gate: this revision of SEP 4 is accepted.
+2. **Basic coverage:** every basic-level method of the domain map (223 methods).
+   Gate: all basic-level methods are covered.
+3. **Advanced methods:** research-level methods, where a maintainer is available.
+
+The ranking within each package is proposed and discussed in the package's issue.
 
 Discussion
 ----------
 
-This section may just be a bullet list including links to any discussions
-regarding the SEP:
-
-- This includes links to mailing list threads or relevant GitHub issues.
-
+- Roadmap discussion with the co-authors, December 2026.
+- Proposed priority lists of the missing methods, one issue per package: ``model`` (`#52 <https://github.com/sdypy/sdypy/issues/52>`__), ``signal`` (`#53 <https://github.com/sdypy/sdypy/issues/53>`__), ``EMA`` (`#54 <https://github.com/sdypy/sdypy/issues/54>`__), ``system`` (`#55 <https://github.com/sdypy/sdypy/issues/55>`__), ``specification`` (`#56 <https://github.com/sdypy/sdypy/issues/56>`__), ``fatigue`` (`#57 <https://github.com/sdypy/sdypy/issues/57>`__), ``updating`` (`#58 <https://github.com/sdypy/sdypy/issues/58>`__), ``model``: reduction, expansion and substructuring (`#59 <https://github.com/sdypy/sdypy/issues/59>`__), ``FRF`` (`#60 <https://github.com/sdypy/sdypy/issues/60>`__), ``excitation`` (`#61 <https://github.com/sdypy/sdypy/issues/61>`__), ``control`` (`#62 <https://github.com/sdypy/sdypy/issues/62>`__), ``image`` (`#63 <https://github.com/sdypy/sdypy/issues/63>`__).
+- OMA: common algorithms in ``sdypy.EMA``, OMA-specific ones in ``sdypy.OMA``: `#64 <https://github.com/sdypy/sdypy/issues/64>`__.
 
 References and Footnotes
 ------------------------
