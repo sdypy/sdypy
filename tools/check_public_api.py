@@ -57,8 +57,8 @@ def find_portion_init(clone_root):
 
 
 def extract_all_literal(tree):
-    """Return the list assigned to __all__ at module level, or None."""
-    for node in tree.body:
+    """Return the last direct module-level __all__ assignment as a list, or None."""
+    for node in reversed(tree.body):
         targets = []
         if isinstance(node, ast.Assign):
             targets = node.targets
@@ -104,6 +104,8 @@ def check_clone(clone_root):
         violations.append("%s: no literal __all__ assignment found" % init_path)
     elif not declared:
         violations.append("%s: __all__ is empty" % init_path)
+    elif not all(isinstance(name, str) for name in declared):
+        violations.append("%s: __all__ entries must be strings" % init_path)
     elif sorted(declared) != sorted(CURATED[pkg]):
         missing = sorted(set(CURATED[pkg]) - set(declared))
         extra = sorted(set(declared) - set(CURATED[pkg]))
